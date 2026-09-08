@@ -2,7 +2,7 @@
 
 ## Folder structure
 
-This diagram shows the full directory structure after calling setup.sh on Linux or setup_win.bat on Windows so far, some folders (data, tmp and sandbox) are not synced on GitHub, see invisible .gitignore file: 
+This diagram shows the full directory structure after calling setup.sh on Linux or setup_win.bat on Windows so far, some folders (data, output, logs, tmp and scratchpad) are not synced on GitHub, see invisible .gitignore file: 
 
     .
     ├── code
@@ -16,9 +16,10 @@ This diagram shows the full directory structure after calling setup.sh on Linux 
     │   └── intermediate
     │       └── restricted
     ├── literature
-    │   ├── fulltexts
+    │   ├── fulltext
     │   ├── notes
     │   └── templates
+    ├── logs                  (git-ignored)
     ├── notes
     │   └── STATUS_OVERVIEW.md
     ├── output
@@ -26,7 +27,8 @@ This diagram shows the full directory structure after calling setup.sh on Linux 
     │   │   └── appendix
     │   └── tables
     │       └── appendix
-    ├── sandbox            (git-ignored)
+    ├── products              # papers and slides; often an Overleaf subtree
+    ├── scratchpad            (git-ignored)
     ├── README.md
     ├── setup.sh
     ├── setup_win.bat
@@ -73,25 +75,27 @@ Rules of thumb:
 ## Working with agents
 
 This template is set up for a workflow where AI agents do exploratory work and
-humans decide what becomes part of the project. Three folders carry that logic.
+humans decide what becomes part of the project. Four folders carry that logic.
 
-### `sandbox/` — scratch space (git-ignored)
+### `scratchpad/` — scratch space (git-ignored)
 
 Agents work here freely: throwaway scripts, intermediate dumps, draft figures,
-notes-to-self. Nothing in `sandbox/` is tracked by git. A file only leaves the
-sandbox when a **human says "promote it"** — at which point it is moved and
+notes-to-self. Nothing in `scratchpad/` is tracked by git. A file only leaves the
+scratchpad when a **human says "promote it"** — at which point it is moved and
 cleaned up into its real home:
 
 - reusable build/cleaning code  → `code/build/`
 - processing / transformation   → `code/process/`
 - analysis & results code       → `code/analyze/`
 - a written-up finding or memo   → `notes/`
+- paper or slide content         → `products/`
 
 The rule of thumb: if it isn't promoted, it doesn't count. Don't keep anything
-in `sandbox/` that you care about.
+in `scratchpad/` that you care about. Never `git add` it, and never use
+`git add -A` or `git add .` in the repo.
 
 Agents may also work freely in `tmp/` (also git-ignored) for genuinely
-temporary, throwaway files — the difference is intent: `sandbox/` is for work
+temporary, throwaway files — the difference is intent: `scratchpad/` is for work
 that might be worth promoting, `tmp/` is for files you never expect to keep.
 
 ### `notes/` — working memory (tracked)
@@ -102,12 +106,24 @@ here (one Markdown file per topic, named `YYYY-MM-DD_short-slug.md`).
 the current state of the project and links every note, categorized into **Open**
 and **Resolved**. Agents update the overview every session.
 
+### `products/` — papers and slides (tracked)
+
+Where the writing lives, as opposed to the code that produces it. Typically a
+**git subtree** over an Overleaf project, so coauthors write on Overleaf while
+this repo owns the exhibits and the two stay in one history. Exhibits are
+generated into `output/` and copied into `products/` — Overleaf has no `../..`,
+so a document can only include what sits beside it.
+
+The main text is **read-only for agents**: propose wording in chat, and write
+only exhibit files and notes. See **[products/README.md](products/README.md)**
+for the subtree commands and the rules that go with them.
+
 ### `literature/` — the reading layer (tracked)
 
 The Zotero → Obsidian → Marker pipeline that gives agents the actual text of the
 papers. The project repo doubles as an Obsidian vault: each paper produces a
 structured note in `literature/notes/` (from Zotero highlights) and a full-text
-markdown rendering in `literature/fulltexts/` (via the
+markdown rendering in `literature/fulltext/` (via the
 [`markersync`](https://github.com/rbluhm/markersync) R package, which sends the
 PDF to a Marker server). Templates live in `literature/templates/`. Obsidian
 config and PDFs live outside git.

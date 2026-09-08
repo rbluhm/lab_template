@@ -7,7 +7,12 @@ mkdir data\final\restricted 2>nul
 mkdir output\figures\appendix 2>nul
 mkdir output\tables\appendix 2>nul
 mkdir tmp\restricted 2>nul
-mkdir sandbox 2>nul
+mkdir scratchpad 2>nul
+mkdir logs 2>nul
+mkdir products 2>nul
+mkdir literature\notes 2>nul
+mkdir literature\fulltext 2>nul
+mkdir literature\templates 2>nul
 
 REM Make sure CLAUDE.md points at AGENTS.md (single source of agent rules).
 REM Git may check the symlink out as a plain text file on Windows, so replace it

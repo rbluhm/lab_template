@@ -13,14 +13,14 @@ The project repository *is* the Obsidian vault. Each project has its own vault w
 ## Architecture
 
 ```
-~/research/_pdfs/                          # Global PDF store, outside any project
-    <citekey>.pdf                          # Renamed by Better BibTeX
+$ZOTERO_STORAGE/<8-char item key>/<file>.pdf   # Zotero's own storage, outside any project
+                                               # e.g. ~/Zotero/storage
 
 <repo-root>/                               # Project repo = Obsidian vault
 ├── .obsidian/                             # NOT tracked — fully git-ignored
 ├── literature/
 │   ├── notes/<citekey>.md                 # Zotero Integration output
-│   ├── fulltexts/<citekey>.md             # markersync output
+│   ├── fulltext/<citekey>.md              # markersync output
 │   └── templates/paper_note.md            # Nunjucks template
 └── .gitignore
 ```
@@ -37,8 +37,15 @@ The project repository *is* the Obsidian vault. Each project has its own vault w
 ### Zotero
 
 1. Better BibTeX → set citekey format to `[auth:lower][year]`, enable "On item change" auto-pin.
-2. Settings → Advanced → Files & Folders → Linked Attachment Base Directory: `~/research/_pdfs/`
-3. Configure Better BibTeX to rename attachments to `<citekey>.pdf` on import.
+2. Keep attachments as **stored files** synced to this machine, not linked
+   files or cloud-only stubs. markersync resolves each PDF from Zotero's own
+   storage directory via the item key in the note, so no separate PDF store
+   and no attachment renaming is needed.
+3. Set `ZOTERO_STORAGE` in `~/.Renviron` to that directory: `~/Zotero/storage`
+   on a standard Linux or macOS install,
+   `~/snap/zotero-snap/common/Zotero/storage` for the Linux snap,
+   `~/.var/app/org.zotero.Zotero/data/Zotero/storage` for flatpak, and
+   `C:/Users/<you>/Zotero/storage` on Windows.
 
 ### Obsidian
 
@@ -60,9 +67,9 @@ Install the package and point it at this project:
 remotes::install_github("rbluhm/markersync")
 ```
 
-Configure the Marker server URL and the global PDF directory (`~/research/_pdfs/`)
-as described in the package README. `markersync` reads PDFs from Zotero storage
-and writes markdown to `literature/fulltexts/<citekey>.md`.
+Configure the Marker server URL and `ZOTERO_STORAGE` in `~/.Renviron` as
+described in the package README. `markersync` reads PDFs from Zotero storage
+and writes markdown to `literature/fulltext/<citekey>.md`.
 
 ## Per-paper workflow
 
@@ -83,7 +90,7 @@ and writes markdown to `literature/fulltexts/<citekey>.md`.
    ```
    This finds notes that lack a full-text version, locates each PDF in Zotero
    storage, sends it to the Marker server, and writes the converted markdown (plus
-   extracted images) to `literature/fulltexts/<citekey>.md`. Use `force_ocr = TRUE`
+   extracted images) to `literature/fulltext/<citekey>.md`. Use `force_ocr = TRUE`
    for scanned documents and the page-range options for long papers. The structured
    note's `[[<citekey>]]` link resolves to this file.
 
@@ -92,11 +99,17 @@ and writes markdown to `literature/fulltexts/<citekey>.md`.
 ## What's in git
 
 **Tracked:**
-- `literature/notes/`, `literature/fulltexts/`, `literature/templates/`
+- `literature/notes/`, `literature/templates/`
+- `literature/fulltext/*.md` — the converted Markdown, kept because it is what
+  gets read and quoted while writing
 
 **Ignored:**
+- `literature/fulltext/figures/` — extracted images. Regenerable and they grow
+  fast, so a fresh clone shows broken image links in the fulltext Markdown
+  until `markersync::sync_fulltext(force = TRUE)` rebuilds them. The text
+  itself is unaffected.
 - `.obsidian/` — all Obsidian config and workspace state
-- PDFs (they live outside the repo in `~/research/_pdfs/`)
+- PDFs (they stay in Zotero's storage directory, outside the repo)
 - `.env`
 
 ## Notes for collaborators
@@ -104,4 +117,5 @@ and writes markdown to `literature/fulltexts/<citekey>.md`.
 - The Marker server is restricted to campus IPs / VPN. If `markersync::sync_fulltext()` times out, check your VPN connection.
 - Citekeys must be consistent across collaborators. Everyone uses Better BibTeX with the same citekey format, so the same paper resolves to the same filename in every clone.
 - `markersync` is the supported path for full-text rendering: it has no Obsidian-plugin-version dependencies and works identically on every machine.
-- PDFs are not in the repo by design. Each collaborator maintains their own Zotero library and PDF store; the repo contains only the *artifacts about* papers (notes, full-text renderings, templates).
+- PDFs are not in the repo by design. Each collaborator maintains their own Zotero library; the repo contains only the *artifacts about* papers (notes, full-text renderings, templates).
+- `.obsidian/` is untracked, so the Zotero Integration plugin's `data.json` is too. Each collaborator adds the Export Format themselves — a plugin that is installed but never configured produces no notes at all, silently.

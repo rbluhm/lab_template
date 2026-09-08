@@ -21,20 +21,45 @@
 /tmp/**
 !/tmp/**/
 !/tmp/**/.gitkeep
-/logs/
+/logs/**
+!/logs/**/
+!/logs/**/.gitkeep
 
 # exclude the entire data folder from github, will be hosted externally
 /data/**
 !/data/**/
 !/data/**/.gitkeep
 
-# exclude output as well (only temporarily)
+# exclude output: regenerated artifacts. Final exhibits reach coauthors
+# through products/, not through GitHub.
 /output/**
 !/output/**/
 !/output/**/.gitkeep
 
-# agent scratch space: everything in sandbox is ignored except the keep file.
+# agent scratch space: everything in scratchpad is ignored except the keep file.
 # Work only enters version control once a human promotes it into code/, notes/, etc.
-/sandbox/*
-!/sandbox/.gitkeep
-!/sandbox/README.md
+/scratchpad/*
+!/scratchpad/.gitkeep
+!/scratchpad/README.md
+
+# literature: the converted Markdown is tracked (it is what gets read while
+# writing), but not the extracted images -- regenerable and they grow fast.
+# Rebuild with markersync::sync_fulltext(force = TRUE).
+/literature/fulltext/figures/
+
+# LaTeX build artifacts under products/. These MUST stay ignored: when
+# products/ is an Overleaf subtree, anything committed here is pushed into the
+# Overleaf project, and Overleaf compiles its own output.
+/products/**/*.aux
+/products/**/*.bbl
+/products/**/*.blg
+/products/**/*.fdb_latexmk
+/products/**/*.fls
+/products/**/*.log
+/products/**/*.nav
+/products/**/*.out
+/products/**/*.snm
+/products/**/*.synctex.gz
+/products/**/*.toc
+/products/**/*.vrb
+/products/**/*.pdf

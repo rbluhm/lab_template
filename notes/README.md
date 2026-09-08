@@ -10,4 +10,4 @@ found, what is still open.
   **Resolved**. Always update it when you add or close a note.
 
 This folder is for human-readable summaries and reasoning, not code or data.
-Code gets promoted into `code/`; throwaway work stays in `sandbox/`.
+Code gets promoted into `code/`; throwaway work stays in `scratchpad/`.
